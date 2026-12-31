@@ -1,0 +1,26 @@
+import os
+from telegram import InlineQueryResultArticle, InputTextMessageContent, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
+from telegram.ext import Application, InlineQueryHandler
+
+TREE_URL = "https://flowerbloodbomb.github.io/my-christmas-tree/"
+
+async def inline_query(update, context):
+    result = InlineQueryResultArticle(
+        id="newyear_tree",
+        title="🎄 Открыть новогоднюю ёлку",
+        description="Посмотреть мою новогоднюю ёлку",
+        input_message_content=InputTextMessageContent(
+            "🎄 Моя новогодняя ёлка!\nНажми кнопку ниже, чтобы открыть:"
+        ),
+        reply_markup=InlineKeyboardMarkup([
+            [InlineKeyboardButton(
+                "🎄 Открыть",
+                web_app=WebAppInfo(url=TREE_URL)
+            )]
+        ])
+    )
+    await update.inline_query.answer([result], cache_time=0)
+
+app = Application.builder().token(os.environ["BOT_TOKEN"]).build()
+app.add_handler(InlineQueryHandler(inline_query))
+app.run_polling()
