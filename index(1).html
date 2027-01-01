@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090016">
+<title>Just For You 💗</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #090016;
+  font-family: Georgia, serif;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 45%,
+    #46104e 0%, #210b35 35%, #100821 65%, #05000e 100%);
+}
+
+.glow {
+  position: absolute;
+  width: 330px; height: 330px;
+  border-radius: 50%;
+  background: #ff238f;
+  filter: blur(110px);
+  opacity: .24;
+  animation: glow 5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes glow {
+  from { transform: scale(.8); opacity: .15; }
+  to   { transform: scale(1.3); opacity: .35; }
+}
+
+#stars, #sparks, #hearts, #fireflies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 8px white;
+  animation: twinkle var(--duration) ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: .15; transform: scale(.5); }
+  to   { opacity: 1; transform: scale(1.5); }
+}
+
+.hint {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(60, 10, 40, .35);
+  border: 1px solid rgba(255, 150, 210, .35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffd6ea;
+  font: 12px Arial, sans-serif;
+  letter-spacing: 3px;
+  text-shadow: 0 0 12px #ff69b8;
+  box-shadow: 0 0 24px rgba(255, 60, 150, .3),
+              inset 0 0 20px rgba(255, 120, 190, .15);
+  pointer-events: none;
+  animation: hintPulse 2.4s ease-in-out infinite;
+  transition: opacity .5s ease, transform .5s ease;
+}
+.hint.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-20px);
+}
+.hint .fist {
+  font-size: 16px;
+  animation: fistTap 2.4s ease-in-out infinite;
+}
+.hint .counter {
+  color: #fff;
+  font-weight: bold;
+  font-size: 13px;
+}
+.hint .counter span {
+  color: #ff69b8;
+  text-shadow: 0 0 10px #ff238f;
+}
+
+@keyframes hintPulse {
+  0%, 100% { box-shadow: 0 0 24px rgba(255,60,150,.3), inset 0 0 20px rgba(255,120,190,.15); }
+  50% { box-shadow: 0 0 40px rgba(255,60,150,.55), inset 0 0 28px rgba(255,120,190,.3); }
+}
+@keyframes fistTap {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.15); }
+}
+
+.heart-container {
+  position: relative;
+  z-index: 3;
+  width: min(75vw, 300px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  animation: heartbeat 2.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 17px #ff278b);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 15px #ff278b); }
+  12% { transform: scale(1.09); filter: drop-shadow(0 0 30px #ff4ba8); }
+  25% { transform: scale(1.025); }
+  38% { transform: scale(1.12); filter: drop-shadow(0 0 38px #ff238f); }
+  55% { transform: scale(1); filter: drop-shadow(0 0 17px #ff278b); }
+}
+
+.heart-container.pressed .heart-svg {
+  animation: tapPress .3s ease-out;
+}
+@keyframes tapPress {
+  0% { transform: scale(1); }
+  35% { transform: scale(.82); }
+  70% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.heart-svg {
+  width: 100%; height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.heart-trace {
+  fill: none;
+  stroke: #fff0fa;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 125 875;
+  stroke-dashoffset: 1000;
+  opacity: 0;
+  filter: drop-shadow(0 0 7px #ff42a5) drop-shadow(0 0 14px #ff168c);
+  animation: trace 2.5s linear infinite;
+}
+.heart-trace.two { stroke: #ffb5df; stroke-width: 3; animation-delay: .8s; }
+.heart-trace.three { stroke: #ffffff; stroke-width: 2; animation-delay: 1.6s; }
+
+@keyframes trace {
+  0% { stroke-dashoffset: 1000; opacity: 0; }
+  8% { opacity: 1; }
+  65% { opacity: .9; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.heart-shine { animation: shine 2s ease-in-out infinite; }
+@keyframes shine { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+
+.orbit {
+  position: absolute;
+  width: 120%; height: 42%;
+  border: 1px solid rgba(255,140,215,.28);
+  border-radius: 50%;
+  transform: rotate(-25deg);
+  animation: orbit 12s linear infinite;
+  pointer-events: none;
+}
+.orbit.two {
+  width: 135%; height: 55%;
+  border-color: rgba(130,120,255,.2);
+  animation-duration: 18s;
+  animation-direction: reverse;
+}
+@keyframes orbit { to { rotate: 360deg; } }
+
+.floating-heart {
+  position: absolute;
+  z-index: 2;
+  color: #ff75bd;
+  font-size: var(--size);
+  left: var(--left);
+  top: var(--top);
+  opacity: 0;
+  animation: floatHeart var(--time) ease-in-out infinite;
+  animation-delay: var(--delay);
+  text-shadow: 0 0 12px #ff399d;
+}
+@keyframes floatHeart {
+  0% { opacity: 0; transform: translateY(35px) rotate(-20deg) scale(.5); }
+  20% { opacity: .9; }
+  80% { opacity: .8; }
+  100% { opacity: 0; transform: translateY(-130px) rotate(25deg) scale(1.3); }
+}
+
+.spark {
+  position: absolute;
+  z-index: 2;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: #ffc9eb;
+  box-shadow: 0 0 12px 3px #ff69b8;
+  animation: sparkle var(--duration) ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 0; transform: scale(0); }
+  50% { opacity: 1; transform: scale(1.8); }
+}
+
+.firefly {
+  position: absolute;
+  width: var(--size); height: var(--size);
+  left: var(--left); top: var(--top);
+  border-radius: 50%;
+  background: #ffd5f0;
+  box-shadow: 0 0 8px 3px #ff69b8, 0 0 20px 5px #ff238f;
+  opacity: 0;
+  animation: firefly var(--time) ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+@keyframes firefly {
+  0% { opacity: 0; transform: translate(0,20px) scale(.4); }
+  30% { opacity: 1; }
+  70% { opacity: .8; }
+  100% { opacity: 0; transform: translate(var(--move), -100px) scale(1.5); }
+}
+
+.tap-effect {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  white-space: nowrap;
+  left: 0; top: 0;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  color: #ffb5df;
+  text-shadow: 0 0 8px #ff42a5, 0 0 15px #ff168c;
+  will-change: transform, opacity;
+  animation: tapFly 1.05s ease-out forwards;
+}
+@keyframes tapFly {
+  0% { opacity: 0; transform: translate3d(-50%,-50%,0) scale(.3); }
+  15% { opacity: 1; transform: translate3d(-50%,-50%,0) scale(1.15); }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--move-x)),calc(-50% + var(--move-y)),0)
+    scale(.75) rotate(var(--rotation));
+  }
+}
+
+.footer {
+  position: absolute;
+  bottom: 4%;
+  z-index: 5;
+  color: #e9b5d8;
+  font: 11px Arial, sans-serif;
+  letter-spacing: 4px;
+  opacity: .8;
+  text-shadow: 0 0 12px #ff69b8;
+  pointer-events: none;
+}
+
+/* ===== СВИТОК ===== */
+
+.scroll-wrap {
+  position: absolute;
+  z-index: 20;
+  top: 10%;
+  left: 50%;
+  width: min(78vw, 380px);
+  height: min(72vh, 620px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  visibility: hidden;
+}
+.scroll-wrap.visible {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.scroll {
+  position: absolute;
+  inset: 0;
+  --open: 0;
+  touch-action: none;
+  pointer-events: none;
+}
+.scroll.opened { pointer-events: auto; }
+
+.paper {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 25px;
+  height: calc((100% - 55px)*var(--open));
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0 0 5px 5px;
+  background:
+    radial-gradient(ellipse at 30% 15%,#fff9 0%,transparent 55%),
+    repeating-linear-gradient(to bottom,#ffdcf00f 0 2px,transparent 2px 5px),
+    linear-gradient(160deg,#ffe6f3,#f9c9e3 48%,#e99bc8);
+  box-shadow: 0 18px 35px #0008,
+    inset 0 0 35px #ffffff55,
+    inset 0 -12px 25px #a63a7c33;
+  transform-origin: top;
+  will-change: height;
+}
+
+.paper:before {
+  content: "";
+  position: absolute;
+  inset: 12px 10px 8px;
+  border: 1px dashed #aa3c7855;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.paper-content {
+  position: absolute;
+  inset: 16px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #6a1846;
+  opacity: clamp(0,calc((var(--open) - .22)*3),1);
+  transition: opacity .15s;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.paper-content::-webkit-scrollbar { display: none; }
+
+.message {
+  font-family: 'Marck Script', cursive;
+  font-size: clamp(13px, 3.4vw, 19px);
+  line-height: 1.35;
+  white-space: pre-line;
+  text-shadow: 0 1px #fff9;
+  padding: 2px 0;
+}
+
+.hearts {
+  margin-top: 12px;
+  letter-spacing: 7px;
+  font-size: 20px;
+}
+
+.rod {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 27px;
+  border-radius: 999px;
+  background: linear-gradient(180deg,#ffe0f1 0%,#e277b3 43%,#a63a7c 100%);
+  box-shadow: 0 6px 18px #0009,
+    inset 0 2px 6px #ffffffaa,
+    inset 0 -3px 8px #5a143c99;
+  z-index: 3;
+}
+
+.rod:before, .rod:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: radial-gradient(circle at 35% 30%,#fff,#ff9fd0 40%,#b03a80);
+  box-shadow: 0 0 10px #ff78be;
+}
+.rod:before { left: -7px; }
+.rod:after { right: -7px; }
+.rod.top { top: 0; }
+
+.rod.bottom {
+  top: calc(25px + (100% - 55px)*var(--open));
+  transform: translateY(-50%);
+  cursor: grab;
+  background: linear-gradient(180deg,#ffd0ea,#e277b3 45%,#a63a7c);
+  box-shadow: 0 7px 17px #0009,
+    inset 0 2px 6px #ffffff99,
+    inset 0 -3px 8px #5a143c99;
+}
+
+.scroll.dragging .rod.bottom { cursor: grabbing; }
+
+.bottom-shade {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: calc(25px + (100% - 55px)*var(--open) - 5px);
+  height: 12px;
+  background: linear-gradient(#8d286744,transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.close {
+  position: absolute;
+  top: calc(25px + (100% - 55px)*var(--open) + 22px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border: 1px solid #ffb4dccc;
+  border-radius: 30px;
+  background: #3c0a28dd;
+  color: #ffd6ea;
+  font: 12px Arial;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 4;
+}
+
+.scroll-note {
+  position: absolute;
+  top: calc(25px + (100% - 55px)*var(--open) + 64px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #ffd6ea99;
+  font: 11px Arial;
+  letter-spacing: 2px;
+  pointer-events: none;
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: rgba(5,0,14,0);
+  pointer-events: none;
+  transition: background .5s ease;
+}
+.dim.on { background: rgba(5,0,14,.55); }
+
+@media(max-height:600px) {
+  .scroll-wrap { top: 6%; height: 78vh; }
+  .hint { top: 3%; }
+}
+</style>
+</head>
+
+<body>
+<div class="scene">
+
+  <div class="glow"></div>
+
+  <div id="stars"></div>
+  <div id="sparks"></div>
+  <div id="hearts"></div>
+  <div id="fireflies"></div>
+
+  <div class="orbit"></div>
+  <div class="orbit two"></div>
+
+  <div class="hint" id="hint">
+    <span class="fist">👆</span>
+    <span>CLICK THE HEART</span>
+    <span class="counter"><span id="counterNow">0</span>/10</span>
+  </div>
+
+  <div class="heart-container" id="mainHeart">
+    <svg class="heart-svg" viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="heartGradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffb5df"/>
+          <stop offset="30%" stop-color="#ff4ca8"/>
+          <stop offset="70%" stop-color="#ed087b"/>
+          <stop offset="100%" stop-color="#85004e"/>
+        </linearGradient>
+        <linearGradient id="shineGradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff"/>
+          <stop offset="100%" stop-color="#ff8bc9"/>
+        </linearGradient>
+        <filter id="heartGlow">
+          <feGaussianBlur stdDeviation="7"/>
+        </filter>
+      </defs>
+
+      <path d="M150 255 C125 228 25 153 25 91
+               C25 25 105 4 150 70
+               C195 4 275 25 275 91
+               C275 153 175 228 150 255Z"
+            fill="#ff168c" opacity=".45" filter="url(#heartGlow)"/>
+
+      <path id="heartShape"
+            d="M150 255 C125 228 25 153 25 91
+               C25 25 105 4 150 70
+               C195 4 275 25 275 91
+               C275 153 175 228 150 255Z"
+            fill="url(#heartGradient)" stroke="#ff8acb" stroke-width="3"/>
+
+      <path class="heart-trace" pathLength="1000"
+            d="M150 255 C125 228 25 153 25 91 C25 25 105 4 150 70 C195 4 275 25 275 91 C275 153 175 228 150 255Z"/>
+      <path class="heart-trace two" pathLength="1000"
+            d="M150 255 C125 228 25 153 25 91 C25 25 105 4 150 70 C195 4 275 25 275 91 C275 153 175 228 150 255Z"/>
+      <path class="heart-trace three" pathLength="1000"
+            d="M150 255 C125 228 25 153 25 91 C25 25 105 4 150 70 C195 4 275 25 275 91 C275 153 175 228 150 255Z"/>
+
+      <path class="heart-shine"
+            d="M49 103 C42 58 75 35 108 49 C124 55 133 68 139 83"
+            fill="none" stroke="url(#shineGradient)"
+            stroke-width="8" stroke-linecap="round"/>
+
+      <path d="M43 118 Q43 165 104 213"
+            fill="none" stroke="#ffb5df" stroke-width="3"
+            stroke-linecap="round" opacity=".35"/>
+
+      <ellipse cx="92" cy="73" rx="13" ry="5"
+               fill="white" opacity=".3" transform="rotate(-35 92 73)"/>
+    </svg>
+  </div>
+
+  <div class="footer">JUST FOR YOU ✨</div>
+
+  <div class="dim" id="dim"></div>
+
+  <!-- СВИТОК -->
+  <div class="scroll-wrap" id="scrollWrap">
+    <div class="scroll" id="scroll" style="--open:0">
+
+      <div class="paper">
+        <div class="paper-content">
+          <div class="message" id="scrollTitle">Любимая ❤️
+Я Люблю тебя 
+Я очень счастлив что встретил тебя 
+Что попал с тобой в один класс 
+Что мы начали встречаться с тобой 
+Только одним своим существованием в этом мире 
+Ты делаешь меня счастливым 
+Спасибо что ты есть 
+Я очень сильно люблю тебя 💞</div>
+          <div class="hearts">♡ ♥ ♡</div>
+        </div>
+      </div>
+
+      <div class="bottom-shade"></div>
+
+      <div class="rod top"></div>
+      <div class="rod bottom" id="rodBottom"></div>
+
+      <button class="close" id="scrollClose">СВЕРНУТЬ</button>
+
+      <div class="scroll-note">ПОТЯНИ НИЖНИЙ ВАЛИК ВВЕРХ</div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   ЧАСТИЦЫ
+============================================================ */
+const stars = document.getElementById("stars");
+const sparks = document.getElementById("sparks");
+const hearts = document.getElementById("hearts");
+const fireflies = document.getElementById("fireflies");
+const scene = document.querySelector(".scene");
+const mainHeart = document.getElementById("mainHeart");
+
+for (let i = 0; i < 95; i++) {
+  const s = document.createElement("div");
+  s.className = "star";
+  const size = Math.random() * 2.5 + 1;
+  s.style.width = size + "px";
+  s.style.height = size + "px";
+  s.style.left = Math.random()*100 + "%";
+  s.style.top = Math.random()*100 + "%";
+  s.style.setProperty("--duration", (1.5 + Math.random()*3) + "s");
+  stars.appendChild(s);
+}
+
+for (let i = 0; i < 40; i++) {
+  const s = document.createElement("div");
+  s.className = "spark";
+  s.style.left = Math.random()*100 + "%";
+  s.style.top = Math.random()*100 + "%";
+  s.style.setProperty("--duration", (2 + Math.random()*4) + "s");
+  s.style.setProperty("--delay", (-Math.random()*5) + "s");
+  sparks.appendChild(s);
+}
+
+const symbols = ["♡","♥","💗","✧","♡"];
+for (let i = 0; i < 17; i++) {
+  const h = document.createElement("div");
+  h.className = "floating-heart";
+  h.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+  h.style.setProperty("--left", (5 + Math.random()*90) + "%");
+  h.style.setProperty("--top", (25 + Math.random()*65) + "%");
+  h.style.setProperty("--size", (12 + Math.random()*17) + "px");
+  h.style.setProperty("--time", (5 + Math.random()*6) + "s");
+  h.style.setProperty("--delay", (-Math.random()*10) + "s");
+  hearts.appendChild(h);
+}
+
+for (let i = 0; i < 24; i++) {
+  const f = document.createElement("div");
+  f.className = "firefly";
+  f.style.setProperty("--left", (5 + Math.random()*90) + "%");
+  f.style.setProperty("--top", (35 + Math.random()*60) + "%");
+  f.style.setProperty("--size", (3 + Math.random()*4) + "px");
+  f.style.setProperty("--time", (3 + Math.random()*5) + "s");
+  f.style.setProperty("--delay", (-Math.random()*8) + "s");
+  f.style.setProperty("--move", (-50 + Math.random()*100) + "px");
+  fireflies.appendChild(f);
+}
+
+/* ============================================================
+   ЭФФЕКТЫ КЛИКА
+============================================================ */
+const tapSymbols = ["💗","💕","💖","💓","❤️","💘","♡"];
+const loveWords = ["LOVE YOU","MY STAR","FOREVER","BEAUTIFUL","MY LOVE","SPECIAL","JUST FOR YOU"];
+let activeEffects = 0;
+const maxEffects = 28;
+
+function createTapEffect(x, y, text, isWord = false) {
+  if (activeEffects >= maxEffects) return;
+  activeEffects++;
+
+  const el = document.createElement("div");
+  el.className = "tap-effect";
+  el.textContent = text;
+
+  const angle = Math.random() * Math.PI * 2;
+  const distance = isWord ? 65 + Math.random()*55 : 65 + Math.random()*105;
+
+  el.style.left = x + "px";
+  el.style.top = y + "px";
+  el.style.setProperty("--move-x", Math.cos(angle)*distance + "px");
+  el.style.setProperty("--move-y", Math.sin(angle)*distance + "px");
+  el.style.setProperty("--rotation", (Math.random()*50 - 25) + "deg");
+  el.style.fontSize = isWord ? "12px" : (19 + Math.random()*10) + "px";
+
+  scene.appendChild(el);
+  el.addEventListener("animationend", () => {
+    el.remove();
+    activeEffects--;
+  }, { once: true });
+}
+
+/* ============================================================
+   СЧЁТЧИК + ПОДСКАЗКА
+============================================================ */
+const CLICKS_TO_OPEN = 10;
+let clickCount = 0;
+
+const hintEl = document.getElementById("hint");
+const counterNowEl = document.getElementById("counterNow");
+
+function updateHint() {
+  counterNowEl.textContent = clickCount;
+}
+
+/* ============================================================
+   СВИТОК
+============================================================ */
+const scrollWrap = document.getElementById("scrollWrap");
+const scrollEl = document.getElementById("scroll");
+const scrollTitle = document.getElementById("scrollTitle");
+const scrollClose = document.getElementById("scrollClose");
+const rodBottom = document.getElementById("rodBottom");
+const dimEl = document.getElementById("dim");
+
+let isOpen = false;
+let currentOpen = 0;
+let dragging = false;
+let dragStartY = 0;
+let dragStartOpen = 0;
+let rafId = 0;
+
+function setOpen(value) {
+  currentOpen = Math.max(0, Math.min(1, value));
+  scrollEl.style.setProperty("--open", currentOpen.toFixed(4));
+}
+
+function animateTo(target) {
+  if (rafId) cancelAnimationFrame(rafId);
+
+  const start = currentOpen;
+  const startTime = performance.now();
+  const duration = 520;
+
+  function frame(now) {
+    const t = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+
+    setOpen(start + (target - start) * eased);
+
+    if (t < 1) {
+      rafId = requestAnimationFrame(frame);
+    } else {
+      setOpen(target);
+      rafId = 0;
+
+      if (target === 0) {
+        isOpen = false;
+        scrollEl.classList.remove("opened");
+        dimEl.classList.remove("on");
+        hintEl.classList.remove("hidden");
+        scrollWrap.classList.remove("visible");
+
+        clickCount = 0;
+        updateHint();
+      }
+    }
+  }
+
+  rafId = requestAnimationFrame(frame);
+}
+
+function openScroll() {
+  if (isOpen) return;
+
+  isOpen = true;
+  scrollWrap.classList.add("visible");
+  scrollEl.classList.add("opened");
+  dimEl.classList.add("on");
+  hintEl.classList.add("hidden");
+
+  setOpen(0);
+  requestAnimationFrame(() => animateTo(1));
+}
+
+function closeScroll() {
+  if (!isOpen) return;
+
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  dragging = false;
+  scrollEl.classList.remove("dragging");
+  animateTo(0);
+}
+
+scrollClose.addEventListener("click", (e) => {
+  e.stopPropagation();
+  closeScroll();
+});
+
+rodBottom.addEventListener("pointerdown", (e) => {
+  if (!isOpen) return;
+
+  dragging = true;
+  dragStartY = e.clientY;
+  dragStartOpen = currentOpen;
+
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  scrollEl.classList.add("dragging");
+  rodBottom.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+
+rodBottom.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+
+  const height = scrollWrap.getBoundingClientRect().height;
+  const dy = e.clientY - dragStartY;
+
+  setOpen(dragStartOpen + dy / (height - 55));
+});
+
+function endDrag(e) {
+  if (!dragging) return;
+
+  dragging = false;
+  scrollEl.classList.remove("dragging");
+
+  try {
+    rodBottom.releasePointerCapture(e.pointerId);
+  } catch (_) {}
+
+  animateTo(currentOpen > .5 ? 1 : 0);
+}
+
+rodBottom.addEventListener("pointerup", endDrag);
+rodBottom.addEventListener("pointercancel", endDrag);
+
+/* ============================================================
+   КЛИК ПО СЕРДЦУ
+============================================================ */
+let lastTap = 0;
+
+mainHeart.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+
+  const now = performance.now();
+  if (now - lastTap < 45) return;
+  lastTap = now;
+
+  const rect = mainHeart.getBoundingClientRect();
+  const x = event.clientX || rect.left + rect.width / 2;
+  const y = event.clientY || rect.top + rect.height / 2;
+
+  mainHeart.classList.remove("pressed");
+  void mainHeart.offsetWidth;
+  mainHeart.classList.add("pressed");
+
+  for (let i = 0; i < 6; i++) {
+    createTapEffect(x, y, tapSymbols[Math.floor(Math.random()*tapSymbols.length)]);
+  }
+
+  if (Math.random() > 0.4) {
+    createTapEffect(
+      x,
+      y - 10,
+      loveWords[Math.floor(Math.random()*loveWords.length)],
+      true
+    );
+  }
+
+  if (!isOpen) {
+    clickCount = Math.min(CLICKS_TO_OPEN, clickCount + 1);
+    updateHint();
+
+    if (clickCount >= CLICKS_TO_OPEN) {
+      setTimeout(openScroll, 180);
+    }
+  }
+});
+
+mainHeart.addEventListener("animationend", (event) => {
+  if (event.animationName === "tapPress") {
+    mainHeart.classList.remove("pressed");
+  }
+});
+</script>
+
+</body>
+</html>
